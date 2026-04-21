@@ -32,8 +32,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body>
-        {children}
+      <body className="antialiased min-h-screen flex flex-col">
+        <div className="flex-1 flex flex-col">
+          {children}
+        </div>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -62,14 +64,16 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
-          <code>{stack}</code>
-        </pre>
-      )}
+    <main className="min-h-screen flex items-center justify-center p-4">
+      <div className="max-w-md w-full p-6 bg-destructive/10 text-destructive border-destructive/20 border rounded-xl">
+        <h1 className="text-2xl font-bold mb-2">{message}</h1>
+        <p className="text-sm opacity-90">{details}</p>
+        {stack && (
+          <pre className="mt-4 p-4 text-xs bg-destructive/20 rounded-lg overflow-x-auto">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </div>
     </main>
   );
 }
