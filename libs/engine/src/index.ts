@@ -1,3 +1,3 @@
 export { baseUrl } from "./base-url";
 
-export { shortenedUrls, generateShortCode } from "./shortened-url";
+export { createShortUrl, generateShortCode, getOriginalUrl, prisma } from "./shortened-url";

@@ -5,6 +5,11 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
+    volumes:
+      - data:/app/libs/engine/prisma
     environment:
       - NODE_ENV=production
       - PUBLIC_URL=http://localhost:3000
+
+volumes:
+  data:

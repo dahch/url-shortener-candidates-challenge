@@ -1,7 +1,7 @@
 import {
   baseUrl,
+  createShortUrl,
   generateShortCode,
-  shortenedUrls,
 } from "@url-shortener/engine";
 import { AlertCircle, Check, Copy, Link } from "lucide-react";
 import { useState } from "react";
@@ -51,7 +51,7 @@ export async function action({ request }: Route.ActionArgs) {
     // TODO: Remove this when the real database (Prisma) is added
     await new Promise((resolve) => setTimeout(resolve, 600));
 
-    shortenedUrls.set(shortCode, parsed.data.url);
+    await createShortUrl(parsed.data.url, shortCode);
 
     return {
       shortenedUrl: `${baseUrl}/s/${shortCode}`,

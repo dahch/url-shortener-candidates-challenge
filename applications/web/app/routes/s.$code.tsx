@@ -1,11 +1,11 @@
-import { shortenedUrls } from "@url-shortener/engine";
+import { getOriginalUrl } from "@url-shortener/engine";
 import { Link, isRouteErrorResponse, redirect, useRouteError } from "react-router";
 import type { Route } from "./+types/s.$code";
 
-export function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params }: Route.LoaderArgs) {
   const { code } = params;
 
-  const url = shortenedUrls.get(code);
+  const url = await getOriginalUrl(code);
 
   if (!url) {
     throw new Response("Not Found", { status: 404 });

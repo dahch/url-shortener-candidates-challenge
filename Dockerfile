@@ -21,10 +21,11 @@ COPY --from=build /app/applications/web/node_modules ./applications/web/node_mod
 COPY --from=build /app/libs/engine/node_modules ./libs/engine/node_modules
 COPY --from=build /app/applications/web/build ./applications/web/build
 COPY libs/engine/src ./libs/engine/src
+COPY libs/engine/prisma ./libs/engine/prisma
 COPY applications/web/package.json ./applications/web/
 COPY libs/engine/package.json ./libs/engine/
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 
 WORKDIR /app/applications/web
 EXPOSE 3000
-CMD ["pnpm", "start"]
+CMD sh -c "cd /app/libs/engine && npx prisma db push && cd /app/applications/web && pnpm start"
