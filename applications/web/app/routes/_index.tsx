@@ -1,13 +1,15 @@
-import { Form, useActionData, useNavigation } from "react-router";
-import { useState } from "react";
-import { Link, Copy, Check, AlertCircle } from "lucide-react";
-import type { Route } from "./+types/_index";
 import {
   baseUrl,
-  shortenedUrls,
   generateShortCode,
+  shortenedUrls,
 } from "@url-shortener/engine";
+import { AlertCircle, Check, Copy, Link } from "lucide-react";
+import { useState } from "react";
+import { Form, isRouteErrorResponse, useActionData, useNavigation, useRouteError } from "react-router";
+import { z } from "zod";
+import type { Route } from "./+types/_index";
 
+import { Button } from "~/components/ui/button";
 import {
   Card,
   CardContent,
@@ -17,8 +19,13 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
-import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
+
+const urlSchema = z.object({
+  url: z
+    .string()
+    .url("Please enter a valid URL (e.g. https://example.com)")
+});
 
 export function loader() {
   return {
@@ -27,23 +34,36 @@ export function loader() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const url = formData.get("url") as string;
+  try {
+    const formData = await request.formData();
+    const rawUrl = formData.get("url");
 
-  if (!url) {
-    return { error: "URL is required" };
+    // 1. Input validation using Zod
+    const parsed = urlSchema.safeParse({ url: rawUrl });
+
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0].message };
+    }
+
+    const shortCode = generateShortCode();
+
+    // 2. Network latency simulation (Optional, to view the loading state in the UI)
+    // TODO: Remove this when the real database (Prisma) is added
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    shortenedUrls.set(shortCode, parsed.data.url);
+
+    return {
+      shortenedUrl: `${baseUrl}/s/${shortCode}`,
+    };
+  } catch (error) {
+    console.error("Failed to shorten URL:", error);
+    // 3. General robust error message
+    return { error: "An unexpected error occurred while shortening the URL. Please try again." };
   }
-
-  const shortCode = generateShortCode();
-
-  shortenedUrls.set(shortCode, url);
-
-  return {
-    shortenedUrl: `${baseUrl}/s/${shortCode}`,
-  };
 }
 
-export function meta({}: Route.MetaArgs) {
+export function meta({ }: Route.MetaArgs) {
   return [
     { title: "URL Shortener" },
     { name: "description", content: "Shorten your URLs quickly and easily" },
@@ -151,6 +171,23 @@ export default function Index({ loaderData }: Route.ComponentProps) {
             </CardContent>
           </Card>
         )}
+      </div>
+    </main>
+  );
+}
+
+export function ErrorBoundary() {
+  const error = useRouteError();
+
+  return (
+    <main className="flex-1 flex items-center justify-center p-4 md:p-8">
+      <div className="text-center space-y-4">
+        <h1 className="text-3xl font-bold text-destructive">Oops! Something went wrong</h1>
+        <p className="text-muted-foreground">
+          {isRouteErrorResponse(error)
+            ? `${error.status} ${error.statusText}`
+            : error instanceof Error ? error.message : "Unknown error occurred"}
+        </p>
       </div>
     </main>
   );
